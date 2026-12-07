@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сыры и колбасы — Оренбург</title>
+  <title>Сыры, колбасы и молочная продукция — Оренбург</title>
   <style>
     :root {
       --bg: #faf7f2;
@@ -16,6 +16,8 @@
       --accent-soft: #fef3c7;
       --sausage-accent: #991b1b;
       --sausage-soft: #fee2e2;
+      --dairy-accent: #0369a1;
+      --dairy-soft: #e0f2fe;
       --border: #e7dfd3;
       --ok: #15803d;
       --ok-bg: #dcfce7;
@@ -36,18 +38,19 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at top right, rgba(180, 83, 9, 0.07), transparent 42%),
-        radial-gradient(circle at top left, rgba(153, 27, 27, 0.05), transparent 38%),
+        radial-gradient(circle at top left, rgba(3, 105, 161, 0.05), transparent 38%),
         var(--bg);
       color: var(--text);
-      padding-bottom: 100px;
+      padding-bottom: 104px;
       line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
     }
 
     header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 16px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 15;
@@ -55,7 +58,7 @@
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -65,12 +68,12 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: clamp(20px, 4vw, 25px);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -82,19 +85,24 @@
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
     }
 
     .menu-tabs {
-      display: inline-flex;
+      display: flex;
       background: var(--bg-warm);
       padding: 4px;
       border-radius: 14px;
       border: 1px solid var(--border);
       gap: 4px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .menu-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .menu-tab {
@@ -103,18 +111,27 @@
       color: var(--muted);
       font-weight: 700;
       font-size: 14px;
-      padding: 8px 16px;
+      padding: 9px 14px;
       border-radius: 10px;
       cursor: pointer;
       transition: all var(--transition);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      white-space: nowrap;
+      flex: 1 0 auto;
+      justify-content: center;
+    }
+
+    .menu-tab svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
     }
 
     .menu-tab:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.7);
     }
 
     .menu-tab.active {
@@ -131,6 +148,45 @@
     .menu-tab.active[data-department="sausage"] {
       color: var(--sausage-accent);
       box-shadow: inset 0 -2px 0 var(--sausage-accent), 0 2px 8px rgba(30, 27, 24, 0.08);
+    }
+
+    .menu-tab.active[data-department="dairy"] {
+      color: var(--dairy-accent);
+      box-shadow: inset 0 -2px 0 var(--dairy-accent), 0 2px 8px rgba(30, 27, 24, 0.08);
+    }
+
+    .cheese-subbar {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .cheese-subbar.visible {
+      display: flex;
+    }
+
+    .cheese-tier-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+ border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .cheese-tier-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cheese-tier-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .controls {
@@ -161,7 +217,7 @@
 
     .search-input {
       flex: 1;
-      min-width: 220px;
+      min-width: 210px;
     }
 
     .category-select {
@@ -170,17 +226,109 @@
     }
 
     .status-note {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 12px;
       color: var(--muted);
     }
 
-    .grid {
+    /* Баннеры разделов */
+    .dept-banner-wrap {
+      padding: 16px 16px 0;
+    }
 
-display: grid;
+    .dept-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(120deg, #fff 0%, var(--bg-warm) 100%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dept-banner.cheese {
+      background: linear-gradient(120deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fcd34d;
+    }
+
+    .dept-banner.sausage {
+      background: linear-gradient(120deg, #fff5f5 0%, #fee2e2 100%);
+      border-color: #fca5a5;
+    }
+
+    .dept-banner.dairy {
+      background: linear-gradient(120deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-color: #7dd3fc;
+    }
+
+    .dept-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dept-banner-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dept-banner-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .dept-banner.cheese .dept-banner-icon {
+      color: var(--accent-hover);
+    }
+
+    .dept-banner.sausage .dept-banner-icon {
+      color: var(--sausage-accent);
+    }
+
+    .dept-banner.dairy .dept-banner-icon {
+      color: var(--dairy-accent);
+    }
+
+    .dept-banner.all .dept-banner-icon {
+      color: var(--accent);
+    }
+
+    .dept-banner-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .dept-banner-desc {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dept-banner-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .grid {
+      display: grid;
       grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      align-items: stretch;
       gap: 18px;
-      padding: 20px 16px;
+      padding: 18px 16px 20px;
     }
 
     .card {
@@ -190,6 +338,7 @@ display: grid;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      height: 100%;
       box-shadow: var(--shadow-sm);
       transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
     }
@@ -203,9 +352,11 @@ display: grid;
     .card-img-wrap {
       position: relative;
       width: 100%;
-      height: 178px;
+      height: 182px;
+      flex-shrink: 0;
       overflow: hidden;
-      background: var(--bg-warm);
+background: var(--bg-warm);
+      cursor: zoom-in;
     }
 
     .card img {
@@ -220,6 +371,33 @@ display: grid;
       transform: scale(1.05);
     }
 
+    .zoom-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 27, 24, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transition: transform var(--transition), background var(--transition);
+    }
+
+    .zoom-btn:hover {
+      transform: scale(1.08);
+      background: #fff;
+    }
+
+    .zoom-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
     .dept-badge {
       position: absolute;
       top: 10px;
@@ -230,10 +408,19 @@ display: grid;
       font-weight: 700;
       letter-spacing: 0.02em;
       backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .dept-badge svg {
+      width: 13px;
+      height: 13px;
     }
 
     .dept-badge.cheese {
-      background: rgba(254, 243, 199, 0.94);
+      background: rgba(254, 243, 199, 0.95);
       color: var(--accent-hover);
     }
 
@@ -242,12 +429,18 @@ display: grid;
       color: var(--sausage-accent);
     }
 
+    .dept-badge.dairy {
+      background: rgba(224, 242, 254, 0.96);
+      color: var(--dairy-accent);
+    }
+
     .card-body {
       padding: 14px;
       display: flex;
       flex-direction: column;
       flex: 1;
       gap: 6px;
+      min-width: 0;
     }
 
     .cat {
@@ -256,22 +449,34 @@ display: grid;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .card.is-sausage .cat {
       color: var(--sausage-accent);
     }
 
+    .card.is-dairy .cat {
+      color: var(--dairy-accent);
+    }
+
     .title {
       font-size: 16px;
+      line-height: 1.35;
       font-weight: 700;
       margin: 0;
       color: var(--text);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .unit {
       font-size: 13px;
       color: var(--muted);
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .avail {
@@ -346,7 +551,7 @@ display: grid;
       box-shadow: none;
     }
 
-    .btn-secondary:hover:not(:disabled) {
+.btn-secondary:hover:not(:disabled) {
       background: #e9e0d2;
       box-shadow: var(--shadow-sm);
     }
@@ -368,11 +573,10 @@ display: grid;
       z-index: 20;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
-
-}
+    }
 
     .cart-bar-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -388,12 +592,12 @@ display: grid;
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(20, 17, 15, 0.6);
+      background: rgba(20, 17, 15, 0.68);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 30;
     }
 
@@ -410,12 +614,85 @@ display: grid;
       max-height: 90vh;
       overflow-y: auto;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
     }
 
     .modal h2 {
       margin: 0 0 12px;
       font-size: 20px;
+    }
+
+    /* Лайтбокс для полного просмотра картинки */
+    .lightbox-modal {
+      max-width: 780px;
+      padding: 16px;
+    }
+
+    .lightbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lightbox-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .lightbox-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .close-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-warm);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .close-icon-btn:hover {
+      background: #e9e0d2;
+    }
+
+    .lightbox-img-box {
+      background: var(--bg-warm);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 68vh;
+    }
+
+    .lightbox-img-box img {
+      width: 100%;
+      height: auto;
+      max-height: 68vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
     }
 
     .cart-item {
@@ -435,8 +712,8 @@ display: grid;
     }
 
     .qty-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: var(--bg);
@@ -472,7 +749,8 @@ display: grid;
     .field input:focus, .field textarea:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14);
+
+box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14);
     }
 
     .modal-actions {
@@ -492,26 +770,185 @@ display: grid;
       border: 1px dashed var(--border);
       border-radius: var(--radius);
     }
+
+    /* Мобильная адаптация */
+    @media (max-width: 640px) {
+      header {
+        padding: 12px;
+      }
+
+      .menu-tab {
+        padding: 8px 11px;
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+
+      .controls {
+        gap: 8px;
+      }
+
+      .search-input, .category-select {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 12px;
+      }
+
+      .dept-banner-wrap {
+        padding: 12px 12px 0;
+      }
+
+      .dept-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px;
+        gap: 10px;
+      }
+
+      .dept-banner-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px 12px 18px;
+      }
+
+      .card-img-wrap {
+        height: 136px;
+      }
+
+      .dept-badge {
+        top: 8px;
+        left: 8px;
+        padding: 3px 8px;
+        font-size: 10px;
+      }
+
+      .zoom-btn {
+        width: 30px;
+        height: 30px;
+        right: 8px;
+        bottom: 8px;
+      }
+
+      .card-body {
+        padding: 10px;
+        gap: 4px;
+      }
+
+      .cat {
+        font-size: 10.5px;
+      }
+
+      .title {
+        font-size: 13.5px;
+        line-height: 1.32;
+      }
+
+      .unit {
+        font-size: 12px;
+      }
+
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 8px;
+        gap: 6px;
+      }
+
+      .price {
+        font-size: 16px;
+      }
+
+      .card-footer .btn {
+        padding: 8px 10px;
+        font-size: 13px;
+        width: 100%;
+      }
+
+      .cart-bar {
+        padding: 10px 12px;
+      }
+
+      .cart-summary {
+        font-size: 12.5px;
+      }
+
+      #openCartBtn {
+        padding: 9px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .modal {
+        padding: 16px;
+        border-radius: 16px;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Общие SVG-иконки -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <g id="icon-all">
+        <path fill="currentColor" d="M4 5h6v6H4V5zm10 0h6v6h-6V5zM4 15h6v6H4v-6zm10 3a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"/>
+      </g>
+      <g id="icon-cheese">
+        <path fill="currentColor" d="M3 12.5 19.5 5c1.3-.6 2.5.4 2.5 1.8V18c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-5.5zm4.5 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5.5-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm5 2.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/>
+      </g>
+      <g id="icon-sausage">
+        <path fill="currentColor" d="M6.2 6.2a4.5 4.5 0 0 1 6.36 0l5.24 5.24a4.5 4.5 0 0 1-6.36 6.36L6.2 12.56a4.5 4.5 0 0 1 0-6.36zm2.83 2.83-1.41 1.41 4.24 4.24 1.41-1.41-4.24-4.24zM3.5 17.5l2-2 1.5 1.5-2 2-1.5-1.5zm14-14 2 2-1.5 1.5-2-2 1.5-1.5z"/>
+      </g>
+      <g id="icon-dairy">
+        <path fill="currentColor" d="M9 3h6v2.2l2.4 2.8c.4.5.6 1.1.6 1.7V19c0 1.1-.9 2-2 2H9c-1.1 0-2-.9-2-2V9.7c0-.6.2-1.2.6-1.7L9 5.2V3zm3 8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/>
+      </g>
+      <g id="icon-zoom">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.35-4.35M11 8v6m-3-3h6"/>
+      </g>
+    </defs>
+  </svg>
+
   <header>
     <div class="container">
       <div class="brand-row">
         <div>
-          <h1><span>Сыры и колбасы</span> — Оренбург</h1>
+          <h1><span>Сыры, колбасы и молочная продукция</span> — Оренбург</h1>
           <p class="subtitle">Ремесленный каталог, корзина и быстрое формирование заказа</p>
         </div>
       </div>
-
-      <nav class="menu-tabs" aria-label="Разделы каталога">
-        <button class="menu-tab active" data-department="all" type="button">Всё меню</button>
-        <button class="menu-tab" data-department="cheese" type="button">🧀 Сыры</button>
-        <button class="menu-tab" data-department="sausage" type="button">🥩 Колбасы</button>
+  <nav id="menuTabs" class="menu-tabs" aria-label="Разделы каталога">
+        <button class="menu-tab active" data-department="all" type="button">
+          <svg><use href="#icon-all"></use></svg>
+          <span>Всё меню</span>
+        </button>
+        <button class="menu-tab" data-department="cheese" type="button">
+          <svg><use href="#icon-cheese"></use></svg>
+          <span>Сыры</span>
+        </button>
+        <button class="menu-tab" data-department="sausage" type="button">
+          <svg><use href="#icon-sausage"></use></svg>
+          <span>Колбасы</span>
+        </button>
+        <button class="menu-tab" data-department="dairy" type="button">
+          <svg><use href="#icon-dairy"></use></svg>
+          <span>Молочная продукция</span>
+        </button>
       </nav>
 
+      <div id="cheeseSubbar" class="cheese-subbar" aria-label="Виды сыров">
+        <button class="cheese-tier-btn active" data-cheese-tier="all" type="button">Все сыры</button>
+        <button class="cheese-tier-btn" data-cheese-tier="hard" type="button">Твёрдые</button>
+        <button class="cheese-tier-btn" data-cheese-tier="soft" type="button">Мягкие</button>
+        <button class="cheese-tier-btn" data-cheese-tier="semi-hard" type="button">Полутвёрдые</button>
+        <button class="cheese-tier-btn" data-cheese-tier="exclusive" type="button">Эксклюзивные</button>
+      </div>
+
       <div class="controls">
-        <input id="searchInput" class="search-input" type="search" placeholder="Поиск сыра или колбасы по названию или виду..." />
+        <input id="searchInput" class="search-input" type="search" placeholder="Поиск по названию, виду или категории..." />
         <select id="categorySelect" class="category-select">
           <option value="all">Все категории</option>
         </select>
@@ -521,6 +958,10 @@ display: grid;
   </header>
 
   <main class="container">
+    <div class="dept-banner-wrap">
+      <section id="deptBanner" class="dept-banner all" aria-live="polite"></section>
+    </div>
+
     <div id="catalogGrid" class="grid"></div>
     <div class="load-more-wrap">
       <button id="loadMoreBtn" class="btn btn-secondary" type="button" style="display:none;">
@@ -536,10 +977,33 @@ display: grid;
     </div>
   </div>
 
-  <div id="cartModal" class="modal-backdrop" aria-hidden="true">
+  <!-- Модальное окно полного просмотра картинки -->
+  <div id="imageModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="lightbox-header">
+        <div>
+          <h2 id="lightboxTitle" class="lightbox-title"></h2>
+          <div id="lightboxMeta" class="lightbox-meta"></div>
+        </div>
+        <button id="closeImageModalBtn" class="close-icon-btn" type="button" aria-label="Закрыть фото">&times;</button>
+      </div>
+      <div class="lightbox-img-box">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-footer">
+        <div id="lightboxPrice" class="price"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="lightboxAddBtn" class="btn" type="button">В корзину</button>
+          <button id="lightboxCloseBtn2" class="btn btn-secondary" type="button">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="modal">
-      <h2>Ваш заказ</h2>
+  <!-- Модальное окно корзины -->
+  <div id="cartModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <h2 id="cartModalTitle">Ваш заказ</h2>
       <div id="cartItems"></div>
 
       <div class="field">
@@ -553,7 +1017,7 @@ display: grid;
       </div>
 
       <div class="field">
-        <label for="orderText">Текст заявки (можно скопировать и отправить)</label>
+<label for="orderText">Текст заявки (можно скопировать и отправить)</label>
         <textarea id="orderText" rows="8" readonly></textarea>
       </div>
 
@@ -566,18 +1030,44 @@ display: grid;
 
   <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwsz2gT4SCH6NIzOt9IUdC4Tu2TyiSMmuUR1JasZcx-XQswyY9TfVPiZDpSSL4CjW8NI3GHWP6NIdP/pub?gid=1439984587&single=true&output=csv";
-    // При желании можно указать отдельный CSV-лист для колбас:
+    // При желании можно указать отдельные CSV-листы:
     const SAUSAGES_CSV_URL = "";
+    const DAIRY_CSV_URL = "";
 
     const PAGE_SIZE = 48;
     let visibleCount = PAGE_SIZE;
-    let activeDepartment = "all";
+    let activeDepartment = "all"; // "all" | "cheese" | "sausage" | "dairy"
+    let activeCheeseTier = "all"; // "all" | "hard" | "soft" | "semi-hard" | "exclusive"
+    let activeLightboxProductId = null;
+
+    const BANNER_CONFIG = {
+      all: {
+        icon: "icon-all",
+        title: "Всё ремесленное меню",
+        desc: "Сыры (твёрдые, мягкие, полутвёрдые и эксклюзивные), колбасы и молочная продукция"
+      },
+      cheese: {
+        icon: "icon-cheese",
+        title: "Сыры: твёрдые, мягкие, полутвёрдые и эксклюзивные",
+        desc: "Выбирайте вид сыра по выдержке, текстуре и вкусу с помощью быстрых кнопок выше"
+      },
+      sausage: {
+        icon: "icon-sausage",
+        title: "Колбасы и мясные деликатесы",
+        desc: "Ароматные колбасы, сервелаты и копчёности собственного приготовления"
+      },
+      dairy: {
+        icon: "icon-dairy",
+        title: "Молочная продукция",
+        desc: "Свежее молоко, творог, сметана, ряженка, масло и другие молочные продукты"
+      }
+    };
 
     const PLACEHOLDER_IMG =
       "data:image/svg+xml;utf8," +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
-          <rect width="400" height="260" fill="#f3ede2"/>
+        `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+          <rect width="440" height="280" fill="#f3ede2"/>
           <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b625b" font-family="Arial, sans-serif" font-size="18">Фото продукта</text>
         </svg>`
       );
@@ -586,7 +1076,8 @@ display: grid;
       {
         id: "1",
         department: "cheese",
-        category: "Твёрдые",
+        cheeseTier: "hard",
+        category: "Твёрдые сыры",
         name: "Оренбургский выдержанный",
         unit: "100 г",
         price: 165,
@@ -596,7 +1087,8 @@ display: grid;
       {
         id: "2",
         department: "cheese",
-        category: "Мягкие",
+        cheeseTier: "soft",
+        category: "Мягкие сыры",
         name: "Камамбер степной",
         unit: "125 г",
         price: 290,
@@ -606,17 +1098,30 @@ display: grid;
       {
         id: "3",
         department: "cheese",
-        category: "Рассольные",
-        name: "Сулугуни молодой",
+        cheeseTier: "semi-hard",
+        category: "Полутвёрдые сыры",
+        name: "Сулугуни выдержанный",
         unit: "200 г",
         price: 210,
-        available: false,
+        available: true,
         image: ""
       },
       {
         id: "4",
+        department: "cheese",
+        cheeseTier: "exclusive",
+        category: "Эксклюзивные сыры",
+        name: "Трюфельный резерв с белой плесенью",
+        unit: "150 г",
+        price: 450,
+        available: true,
+        image: ""
+      },
+      {
+        id: "5",
         department: "sausage",
-        category: "Сырокопчёные",
+        cheeseTier: "",
+        category: "Сырокопчёные колбасы",
         name: "Домашний сервелат",
         unit: "250 г",
         price: 340,
@@ -624,21 +1129,37 @@ display: grid;
         image: ""
       },
       {
-        id: "5",
-        department: "sausage",
-        category: "Варёно-копчёные",
-        name: "Охотничьи колбаски",
-        unit: "200 г",
-        price: 260,
+        id: "6",
+        department: "dairy",
+        cheeseTier: "",
+        category: "Молоко и кисломолочка",
+        name: "Молоко фермерское цельное",
+        unit: "1 л",
+        price: 110,
+        available: true,
+        image: ""
+      },
+      {
+        id: "7",
+        department: "dairy",
+        cheeseTier: "",
+        category: "Творог и сметана",
+        name: "Творог домашний 9%",
+        unit: "300 г",
+        price: 145,
         available: true,
         image: ""
       }
     ];
 
     let products = [];
-    const cart = {};
+
+const cart = {};
 
     const catalogGrid = document.getElementById("catalogGrid");
+    const deptBanner = document.getElementById("deptBanner");
+    const cheeseSubbar = document.getElementById("cheeseSubbar");
+    const cheeseTierButtons = Array.from(document.querySelectorAll(".cheese-tier-btn"));
     const searchInput = document.getElementById("searchInput");
     const categorySelect = document.getElementById("categorySelect");
     const statusNote = document.getElementById("statusNote");
@@ -654,20 +1175,36 @@ display: grid;
     const closeCartBtn = document.getElementById("closeCartBtn");
     const menuTabButtons = Array.from(document.querySelectorAll(".menu-tab"));
 
+    const imageModal = document.getElementById("imageModal");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxMeta = document.getElementById("lightboxMeta");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxPrice = document.getElementById("lightboxPrice");
+    const lightboxAddBtn = document.getElementById("lightboxAddBtn");
+    const closeImageModalBtn = document.getElementById("closeImageModalBtn");
+    const lightboxCloseBtn2 = document.getElementById("lightboxCloseBtn2");
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
-
-  .replace(/'/g, "&#39;");
+        .replace(/'/g, "&#39;");
     }
 
     function detectDepartment(rawDept, category, name) {
       const d = String(rawDept || "").trim().toLowerCase();
       if (d === "sausage" || d === "колбасы" || d === "колбаса" || d === "мясо") {
         return "sausage";
+      }
+      if (
+        d === "dairy" ||
+        d === "молочная продукция" ||
+        d === "молочка" ||
+        d === "молоко"
+      ) {
+        return "dairy";
       }
       if (d === "cheese" || d === "сыры" || d === "сыр") {
         return "cheese";
@@ -688,7 +1225,88 @@ display: grid;
         return "sausage";
       }
 
+      if (
+        text.includes("молоч") ||
+        text.includes("молоко") ||
+        text.includes("кефир") ||
+        text.includes("ряженк") ||
+        text.includes("сметан") ||
+        text.includes("творог") ||
+        text.includes("йогурт") ||
+        text.includes("масло слив") ||
+        text.includes("простокваш") ||
+        text.includes("айран") ||
+        text.includes("сыворотк")
+      ) {
+        return "dairy";
+      }
+
       return "cheese";
+    }
+
+    function detectCheeseTier(rawSubcat, category, name) {
+      const combined = `${rawSubcat || ""} ${category || ""} ${name || ""}`.toLowerCase();
+
+      if (
+        combined.includes("эксклюзив") ||
+        combined.includes("авторск") ||
+        combined.includes("резерв") ||
+        combined.includes("с плесень") ||
+        combined.includes("голубой") ||
+        combined.includes("дорблю") ||
+        combined.includes("рокфор") ||
+        combined.includes("трюфел")
+      ) {
+        return "exclusive";
+      }
+
+      if (
+        combined.includes("полутвёрд") ||
+        combined.includes("полутверд") ||
+        combined.includes("гауда") ||
+
+ combined.includes("эдам") ||
+        combined.includes("маасдам") ||
+        combined.includes("тильзитер") ||
+        combined.includes("сулугуни")
+      ) {
+        return "semi-hard";
+      }
+
+      if (
+        combined.includes("мягк") ||
+        combined.includes("бри") ||
+        combined.includes("камамбер") ||
+        combined.includes("фета") ||
+        combined.includes("брынз") ||
+        combined.includes("моцарелл") ||
+        combined.includes("рикот")
+      ) {
+        return "soft";
+      }
+
+      if (
+        combined.includes("твёрд") ||
+        combined.includes("тверд") ||
+        combined.includes("пармезан") ||
+        combined.includes("чеддер") ||
+        combined.includes("грюйер") ||
+        combined.includes("выдержанн")
+      ) {
+        return "hard";
+      }
+
+      return "semi-hard";
+    }
+
+    function getCheeseTierLabel(tier) {
+      const map = {
+        hard: "Твёрдые",
+        soft: "Мягкие",
+        "semi-hard": "Полутвёрдые",
+        exclusive: "Эксклюзивные"
+      };
+      return map[tier] || "";
     }
 
     function parseCSV(text, forcedDepartment = "") {
@@ -747,13 +1365,28 @@ display: grid;
         const rawPrice = String(obj.price || "0").replace(/\s+/g, "").replace(",", ".");
         const priceNum = Number(rawPrice);
         const isAvailable = String(obj.available || "").trim().toLowerCase();
-        const category = obj.category || (forcedDepartment === "sausage" ? "Колбасы" : "Разное");
         const name = obj.name || "Без названия";
-        const department = forcedDepartment || detectDepartment(obj.department || obj.type || obj.section, category, name);
+        const department =
+          forcedDepartment ||
+          detectDepartment(obj.department || obj.type || obj.section || obj.group, obj.category, name);
+
+        const defaultCategory =
+          department === "sausage"
+            ? "Колбасы"
+            : department === "dairy"
+              ? "Молочная продукция"
+              : "Сыры";
+
+        const category = obj.category || defaultCategory;
+        const cheeseTier =
+          department === "cheese"
+            ? detectCheeseTier(obj.subtype || obj.cheese_type || obj.kind, category, name)
+            : "";
 
         return {
           id: obj.id || `${department}-${idx + 1}`,
           department,
+          cheeseTier,
           category,
           name,
           unit: obj.unit || "шт",
@@ -774,33 +1407,72 @@ display: grid;
 
     async function loadProducts() {
       try {
-        const mainItems = await fetchCsvItems(CSV_URL);
+
+ const mainItems = await fetchCsvItems(CSV_URL);
         const extraSausages = SAUSAGES_CSV_URL
           ? await fetchCsvItems(SAUSAGES_CSV_URL, "sausage")
           : [];
+        const extraDairy = DAIRY_CSV_URL
+          ? await fetchCsvItems(DAIRY_CSV_URL, "dairy")
+          : [];
 
-        const merged = [...mainItems, ...extraSausages];
+        const merged = [...mainItems, ...extraSausages, ...extraDairy];
         if (!merged.length) throw new Error("Пустая таблица");
 
         products = merged;
         const cheeseCount = products.filter((p) => p.department === "cheese").length;
         const sausageCount = products.filter((p) => p.department === "sausage").length;
-
-statusNote.textContent = `Загружено позиций: ${products.length} (сыры: ${cheeseCount}, колбасы: ${sausageCount})`;
+        const dairyCount = products.filter((p) => p.department === "dairy").length;
+        statusNote.textContent = `Позиций: ${products.length} · Сыры: ${cheeseCount} · Колбасы: ${sausageCount} · Молочная продукция: ${dairyCount}`;
       } catch (err) {
         console.error(err);
         products = fallbackProducts;
         statusNote.textContent = "Не удалось прочитать таблицу — показан резервный список.";
       }
 
+      updateCheeseSubbarVisibility();
+      renderBanner();
       renderCategories();
       renderCatalog();
       updateCartBar();
     }
 
+    function updateCheeseSubbarVisibility() {
+      const show = activeDepartment === "cheese" || activeDepartment === "all";
+      cheeseSubbar.classList.toggle("visible", show);
+      if (!show) {
+        activeCheeseTier = "all";
+        cheeseTierButtons.forEach((b) => b.classList.toggle("active", b.dataset.cheeseTier === "all"));
+      }
+    }
+
     function getDepartmentProducts() {
-      if (activeDepartment === "all") return products;
-      return products.filter((p) => p.department === activeDepartment);
+      let list = products;
+      if (activeDepartment !== "all") {
+        list = list.filter((p) => p.department === activeDepartment);
+      }
+      if (activeCheeseTier !== "all") {
+        list = list.filter((p) => p.department === "cheese" && p.cheeseTier === activeCheeseTier);
+      }
+      return list;
+    }
+
+    function renderBanner() {
+      const cfg = BANNER_CONFIG[activeDepartment] || BANNER_CONFIG.all;
+      const count = getFilteredProducts().length;
+      deptBanner.className = `dept-banner ${activeDepartment}`;
+      deptBanner.innerHTML = `
+        <div class="dept-banner-left">
+          <div class="dept-banner-icon">
+            <svg><use href="#${cfg.icon}"></use></svg>
+          </div>
+          <div>
+            <h2 class="dept-banner-title">${escapeHtml(cfg.title)}</h2>
+            <p class="dept-banner-desc">${escapeHtml(cfg.desc)}</p>
+          </div>
+        </div>
+        <div class="dept-banner-count">Найдено: ${count}</div>
+      `;
     }
 
     function renderCategories() {
@@ -828,17 +1500,31 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
 
       return baseList.filter((p) => {
         const matchCat = cat === "all" || p.category === cat;
+        const tierLabel = p.department === "cheese" ? getCheeseTierLabel(p.cheeseTier).toLowerCase() : "";
         const matchQuery =
           !q ||
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
-          p.unit.toLowerCase().includes(q);
+          p.unit.toLowerCase().includes(q) ||
+          tierLabel.includes(q);
         return matchCat && matchQuery;
       });
     }
 
+    function getDeptBadgeHtml(department) {
+      if (department === "sausage") {
+        return `<span class="dept-badge sausage"><svg><use href="#icon-sausage"></use></svg>Колбасы</span>`;
+      }
+      if (department === "dairy") {
+
+ return `<span class="dept-badge dairy"><svg><use href="#icon-dairy"></use></svg>Молочка</span>`;
+      }
+      return `<span class="dept-badge cheese"><svg><use href="#icon-cheese"></use></svg>Сыры</span>`;
+    }
+
     function renderCatalog() {
       const filtered = getFilteredProducts();
+      renderBanner();
       const slice = filtered.slice(0, visibleCount);
 
       if (!slice.length) {
@@ -850,23 +1536,33 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
       catalogGrid.innerHTML = slice
         .map((p) => {
           const imgSrc = p.image ? escapeHtml(p.image) : PLACEHOLDER_IMG;
-          const isSausage = p.department === "sausage";
-          const deptClass = isSausage ? "sausage" : "cheese";
-          const deptLabel = isSausage ? "Колбасы" : "Сыры";
+          const cardClass =
+            p.department === "sausage"
+              ? "is-sausage"
+              : p.department === "dairy"
+                ? "is-dairy"
+                : "";
+          const tierLabel = p.department === "cheese" ? getCheeseTierLabel(p.cheeseTier) : "";
+          const catText = tierLabel && !p.category.toLowerCase().includes(tierLabel.toLowerCase())
+            ? `${p.category} · ${tierLabel}`
+            : p.category;
           const availClass = p.available ? "yes" : "no";
           const availText = p.available ? "В наличии" : "Нет в наличии";
           const disabledAttr = p.available ? "" : "disabled";
           const btnText = p.available ? "В корзину" : "Недоступно";
 
           return `
-            <article class="card ${isSausage ? "is-sausage" : ""}">
-              <div class="card-img-wrap">
-                <span class="dept-badge ${deptClass}">${deptLabel}</span>
+            <article class="card ${cardClass}">
+              <div class="card-img-wrap" onclick="openImageModal('${escapeHtml(p.id)}')" title="Нажмите, чтобы открыть фото">
+                ${getDeptBadgeHtml(p.department)}
                 <img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
+                <button class="zoom-btn" type="button" aria-label="Открыть фото товара" onclick="event.stopPropagation(); openImageModal('${escapeHtml(p.id)}');">
+                  <svg><use href="#icon-zoom"></use></svg>
+                </button>
               </div>
               <div class="card-body">
-                <div class="cat">${escapeHtml(p.category)}</div>
-                <h2 class="title">${escapeHtml(p.name)}</h2>
+                <div class="cat">${escapeHtml(catText)}</div>
+                <h3 class="title">${escapeHtml(p.name)}</h3>
                 <div class="unit">${escapeHtml(p.unit)}</div>
                 <div class="avail ${availClass}">${availText}</div>
                 <div class="card-footer">
@@ -887,14 +1583,40 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
       }
     }
 
+    function openImageModal(id) {
+      const prod = products.find((p) => p.id === id);
+      if (!prod) return;
+      activeLightboxProductId = id;
+      const tierLabel = prod.department === "cheese" ? getCheeseTierLabel(prod.cheeseTier) : "";
+      const parts = [prod.category, tierLabel, prod.unit].filter(Boolean);
+
+      lightboxTitle.textContent = prod.name;
+      lightboxMeta.textContent = parts.join(" · ");
+      lightboxImg.src = prod.image || PLACEHOLDER_IMG;
+      lightboxImg.alt = prod.name;
+      lightboxPrice.textContent = `${prod.price} ₽`;
+      lightboxAddBtn.disabled = !prod.available;
+      lightboxAddBtn.textContent = prod.available ? "В корзину" : "Недоступно";
+
+      imageModal.classList.add("open");
+      imageModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeImageModal() {
+      imageModal.classList.remove("open");
+      imageModal.setAttribute("aria-hidden", "true");
+      activeLightboxProductId = null;
+    }
+
     function addToCart(id) {
       const prod = products.find((p) => p.id === id);
-      if (!prod || !prod.available) return;
+
+ if (!prod || !prod.available) return;
       cart[id] = (cart[id] || 0) + 1;
       updateCartBar();
     }
 
- function changeQty(id, delta) {
+    function changeQty(id, delta) {
       if (!cart[id]) return;
       cart[id] += delta;
       if (cart[id] <= 0) {
@@ -939,7 +1661,7 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
       );
 
       return [
-        "Заказ — Сыры и колбасы Оренбург",
+        "Заказ — Сыры, колбасы и молочная продукция Оренбург",
         `Имя: ${name}`,
         `Контакт: ${phone}`,
         "",
@@ -983,10 +1705,46 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
       btn.addEventListener("click", () => {
         activeDepartment = btn.dataset.department || "all";
         menuTabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        updateCheeseSubbarVisibility();
         visibleCount = PAGE_SIZE;
         renderCategories();
         renderCatalog();
       });
+    });
+
+    cheeseTierButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCheeseTier = btn.dataset.cheeseTier || "all";
+        cheeseTierButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        visibleCount = PAGE_SIZE;
+        renderCategories();
+        renderCatalog();
+      });
+    });
+
+    lightboxAddBtn.addEventListener("click", () => {
+      if (activeLightboxProductId) {
+        addToCart(activeLightboxProductId);
+        closeImageModal();
+      }
+    });
+
+    closeImageModalBtn.addEventListener("click", closeImageModal);
+    lightboxCloseBtn2.addEventListener("click", closeImageModal);
+    imageModal.addEventListener("click", (e) => {
+      if (e.target === imageModal) closeImageModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (imageModal.classList.contains("open")) {
+          closeImageModal();
+
+} else if (cartModal.classList.contains("open")) {
+          cartModal.classList.remove("open");
+          cartModal.setAttribute("aria-hidden", "true");
+        }
+      }
     });
 
     openCartBtn.addEventListener("click", () => {
@@ -1025,8 +1783,7 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
           copyOrderBtn.textContent = "Скопировать заказ";
         }, 1800);
       } catch {
-
-  orderTextEl.select();
+        orderTextEl.select();
         document.execCommand("copy");
         copyOrderBtn.textContent = "Скопировано!";
         setTimeout(() => {
