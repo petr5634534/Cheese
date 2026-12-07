@@ -177,7 +177,7 @@
 
     .grid {
 
- display: grid;
+display: grid;
       grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 18px;
       padding: 20px 16px;
@@ -369,7 +369,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
 
- }
+}
 
     .cart-bar-inner {
       max-width: 1080px;
@@ -661,7 +661,7 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
 
-.replace(/'/g, "&#39;");
+  .replace(/'/g, "&#39;");
     }
 
     function detectDepartment(rawDept, category, name) {
@@ -785,6 +785,7 @@
         products = merged;
         const cheeseCount = products.filter((p) => p.department === "cheese").length;
         const sausageCount = products.filter((p) => p.department === "sausage").length;
+
 statusNote.textContent = `Загружено позиций: ${products.length} (сыры: ${cheeseCount}, колбасы: ${sausageCount})`;
       } catch (err) {
         console.error(err);
@@ -1025,7 +1026,7 @@ statusNote.textContent = `Загружено позиций: ${products.length} 
         }, 1800);
       } catch {
 
- orderTextEl.select();
+  orderTextEl.select();
         document.execCommand("copy");
         copyOrderBtn.textContent = "Скопировано!";
         setTimeout(() => {
