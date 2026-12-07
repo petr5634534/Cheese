@@ -228,7 +228,8 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.55);
-display: none;
+
+ display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -326,7 +327,7 @@ display: none;
           <option value="all">Все категории</option>
         </select>
       </div>
-      <div id="statusNote" class="status-note">Загрузка тестового прайса...</div>
+      <div id="statusNote" class="status-note">Загрузка каталога...</div>
     </div>
   </header>
 
@@ -380,12 +381,12 @@ display: none;
     let visibleCount = PAGE_SIZE;
 
     const PLACEHOLDER_IMG =
-      "data:image/svg+xml;charset=UTF-8," +
+      "data:image/svg+xml;utf8," +
       encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">' +
-          '<rect width="400" height="300" fill="#e5e7eb"/>' +
-   '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-family="Arial, sans-serif" font-size="18">Фото сыра</text>' +
-        "</svg>"
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+          <rect width="400" height="260" fill="#eceae2"/>
+ <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-family="Arial, sans-serif" font-size="18">Фото сыра</text>
+        </svg>`
       );
 
     const fallbackProducts = [
@@ -393,8 +394,8 @@ display: none;
         id: "1",
         category: "Твёрдые",
         name: "Оренбургский выдержанный",
-        unit: "200 г",
-        price: 290,
+        unit: "100 г",
+        price: 165,
         available: true,
         image: ""
       },
@@ -402,8 +403,8 @@ display: none;
         id: "2",
         category: "Мягкие",
         name: "Камамбер степной",
-        unit: "180 г",
-        price: 340,
+        unit: "125 г",
+        price: 290,
         available: true,
         image: ""
       },
@@ -411,8 +412,8 @@ display: none;
         id: "3",
         category: "Рассольные",
         name: "Сулугуни молодой",
-        unit: "300 г",
-        price: 310,
+        unit: "200 г",
+        price: 210,
         available: false,
         image: ""
       }
@@ -421,11 +422,11 @@ display: none;
     let products = [];
     const cart = {};
 
+    const catalogGrid = document.getElementById("catalogGrid");
     const searchInput = document.getElementById("searchInput");
     const categorySelect = document.getElementById("categorySelect");
-    const catalogGrid = document.getElementById("catalogGrid");
-    const loadMoreBtn = document.getElementById("loadMoreBtn");
     const statusNote = document.getElementById("statusNote");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
     const cartSummary = document.getElementById("cartSummary");
     const openCartBtn = document.getElementById("openCartBtn");
     const cartModal = document.getElementById("cartModal");
@@ -441,105 +442,121 @@ display: none;
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function parseCSV(text) {
       const rows = [];
       let row = [];
-      let cell = "";
+      let cur = "";
       let inQuotes = false;
 
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
 
-        if (ch === '"') {
-          if (inQuotes && next === '"') {
-            cell += '"';
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
             i++;
+          } else if (ch === '"') {
+            inQuotes = false;
           } else {
-            inQuotes = !inQuotes;
+            cur += ch;
           }
-        } else if (ch === "," && !inQuotes) {
-          row.push(cell.trim());
-          cell = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(cur);
+          cur = "";
+        } else if (ch === "\n" || ch === "\r") {
           if (ch === "\r" && next === "\n") i++;
-          row.push(cell.trim());
-          if (row.some((v) => v !== "")) rows.push(row);
+          row.push(cur);
+          cur = "";
+          if (row.some((cell) => cell.trim() !== "")) {
+            rows.push(row);
+          }
           row = [];
-          cell = "";
         } else {
-          cell += ch;
+          cur += ch;
         }
       }
 
-      row.push(cell.trim());
-      if (row.some((v) => v !== "")) rows.push(row);
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        if (row.some((cell) => cell.trim() !== "")) {
+          rows.push(row);
+        }
+      }
 
-      if (rows.length < 2) return [];
+      if (!rows.length) return [];
 
-      const headers = rows[0].map((h) => h.toLowerCase().trim());
-      return rows.slice(1).map((cols, idx) => {
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      return rows.slice(1).map((cells, idx) => {
         const obj = {};
         headers.forEach((h, i) => {
-          obj[h] = cols[i] ?? "";
+          obj[h] = (cells[i] || "").trim();
         });
 
-        const cleanPrice = Number(String(obj.price ?? "0").replace(/\s+/g, "").replace(",", "."));
-        const isAvailable = String(obj.available ?? "true").toLowerCase().trim();
+        const rawPrice = String(obj.price || "0").replace(/\s+/g, "").replace(",", ".");
+        const priceNum = Number(rawPrice);
+        const isAvailable = String(obj.available || "").trim().toLowerCase();
 
         return {
-          id: String(obj.id || idx + 1).trim(),
-          category: String(obj.category || "Разное").trim(),
-          name: String(obj.name || "Без названия").trim(),
-          unit: String(obj.unit || "шт").trim(),
-          price: Number.isFinite(cleanPrice) ? cleanPrice : 0,
+          id: obj.id || String(idx + 1),
+          category: obj.category || "Разное",
+          name: obj.name || "Без названия",
+          unit: obj.unit || "шт",
+          price: Number.isFinite(priceNum) ? Math.round(priceNum) : 0,
           available: isAvailable === "true" || isAvailable === "1" || isAvailable === "да",
-          image: String(obj.image || "").trim()
+          image: obj.image || ""
         };
       });
     }
 
     async function loadProducts() {
-      if (!CSV_URL) {
+      if (!CSV_URL || CSV_URL.includes("ВСТАВЬТЕ_СЮДА")) {
         products = fallbackProducts;
-        statusNote.textContent = "Показан тестовый прайс (подключите CSV_URL из Google Таблицы для живых цен).";
+
+ statusNote.textContent = "Показан тестовый прайс (укажите ссылку CSV_URL в коде).";
         renderCategories();
         renderCatalog();
+        updateCartBar();
         return;
       }
 
       try {
- const res = await fetch(CSV_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("Не удалось загрузить таблицу");
+        const res = await fetch(CSV_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const csvText = await res.text();
         const parsed = parseCSV(csvText);
-        if (!parsed.length) throw new Error("Таблица пуста");
-
+        if (!parsed.length) throw new Error("Пустая таблица");
         products = parsed;
-        visibleCount = PAGE_SIZE;
         statusNote.textContent = `Загружено позиций из таблицы: ${products.length}`;
       } catch (err) {
+        console.error(err);
         products = fallbackProducts;
-        visibleCount = PAGE_SIZE;
         statusNote.textContent = "Не удалось прочитать таблицу — показан резервный список.";
       }
 
       renderCategories();
       renderCatalog();
+      updateCartBar();
     }
 
     function renderCategories() {
-      const current = categorySelect.value;
-      const categories = [...new Set(products.map((p) => p.category).filter(Boolean))];
-      categorySelect.innerHTML =
-        '<option value="all">Все категории</option>' +
-        categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      const prev = categorySelect.value;
+      const cats = Array.from(
+        new Set(products.map((p) => p.category).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "ru"));
 
-      if (categories.includes(current)) {
-        categorySelect.value = current;
+      categorySelect.innerHTML =
+        `<option value="all">Все категории</option>` +
+        cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if (cats.includes(prev)) {
+        categorySelect.value = prev;
       }
     }
 
@@ -549,48 +566,44 @@ display: none;
 
       return products.filter((p) => {
         const matchCat = cat === "all" || p.category === cat;
-        const matchText =
+        const matchQuery =
           !q ||
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
           p.unit.toLowerCase().includes(q);
-        return matchCat && matchText;
+        return matchCat && matchQuery;
       });
     }
 
     function renderCatalog() {
-      const list = getFilteredProducts();
-      if (!list.length) {
-        catalogGrid.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить запрос.</div>';
+      const filtered = getFilteredProducts();
+      const slice = filtered.slice(0, visibleCount);
+
+      if (!slice.length) {
+        catalogGrid.innerHTML = `<div class="empty">Ничего не найдено. Попробуйте изменить запрос.</div>`;
         loadMoreBtn.style.display = "none";
         return;
       }
 
-      const slice = list.slice(0, visibleCount);
-
       catalogGrid.innerHTML = slice
         .map((p) => {
           const imgSrc = p.image ? escapeHtml(p.image) : PLACEHOLDER_IMG;
+          const availClass = p.available ? "yes" : "no";
+          const availText = p.available ? "В наличии" : "Нет в наличии";
+          const disabledAttr = p.available ? "" : "disabled";
+          const btnText = p.available ? "В корзину" : "Недоступно";
+
           return `
             <article class="card">
               <img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
               <div class="card-body">
                 <div class="cat">${escapeHtml(p.category)}</div>
                 <h2 class="title">${escapeHtml(p.name)}</h2>
-                <div class="unit">Фасовка: ${escapeHtml(p.unit)}</div>
-                <div class="avail ${p.available ? "yes" : "no"}">
-                  ${p.available ? "В наличии" : "Нет в наличии"}
-                </div>
+                <div class="unit">${escapeHtml(p.unit)}</div>
+                <div class="avail ${availClass}">${availText}</div>
                 <div class="card-footer">
                   <div class="price">${p.price} ₽</div>
-                  <button
-                    class="btn"
-                    type="button"
-                    ${p.available ? "" : "disabled"}
-                    onclick="addToCart('${escapeHtml(p.id)}')"
-                  >
-                    ${p.available ? "В корзину" : "Нет"}
-                  </button>
+                  <button class="btn" type="button" onclick="addToCart('${escapeHtml(p.id)}')" ${disabledAttr}>${btnText}</button>
                 </div>
               </div>
             </article>
@@ -598,9 +611,9 @@ display: none;
         })
         .join("");
 
-      if (list.length > visibleCount) {
+      if (filtered.length > visibleCount) {
         loadMoreBtn.style.display = "inline-block";
-        loadMoreBtn.textContent = `Показать ещё (показано ${slice.length} из ${list.length})`;
+        loadMoreBtn.textContent = `Показать ещё (осталось ${filtered.length - visibleCount})`;
       } else {
         loadMoreBtn.style.display = "none";
       }
@@ -615,22 +628,20 @@ display: none;
 
     function changeQty(id, delta) {
       if (!cart[id]) return;
-      const nextQty = cart[id] + delta;
-      if (nextQty <= 0) {
+      cart[id] += delta;
+      if (cart[id] <= 0) {
         delete cart[id];
-      } else {
-        cart[id] = nextQty;
       }
       updateCartBar();
       renderCartModal();
     }
 
-    function getCartEntries() {
+  function getCartEntries() {
       return Object.entries(cart)
         .map(([id, qty]) => {
           const prod = products.find((p) => p.id === id);
           if (!prod) return null;
- return { prod, qty, sum: prod.price * qty };
+          return { prod, qty, sum: prod.price * qty };
         })
         .filter(Boolean);
     }
@@ -757,7 +768,8 @@ display: none;
 
     categorySelect.addEventListener("change", () => {
       visibleCount = PAGE_SIZE;
-      renderCatalog();
+
+ renderCatalog();
     });
 
     loadProducts();
