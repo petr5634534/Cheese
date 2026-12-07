@@ -228,8 +228,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.55);
-
-  display: none;
+display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -375,11 +374,8 @@
   </div>
 
   <script>
-    // Вставьте сюда ссылку на опубликованный CSV из Google Таблиц.
-    // Пока строка пустая "", каталог автоматически покажет тестовые товары ниже.
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwsz2gT4SCH6NIzOt9IUdC4Tu2TyiSMmuUR1JasZcx-XQswyY9TfVPiZDpSSL4CjW8NI3GHWP6NIdP/pub?gid=1439984587&single=true&output=csv";
 
-    // Сколько карточек показывать за один раз (удобно для 500+ товаров)
     const PAGE_SIZE = 48;
     let visibleCount = PAGE_SIZE;
 
@@ -387,9 +383,8 @@
       "data:image/svg+xml;charset=UTF-8," +
       encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">' +
-
-   '<rect width="400" height="300" fill="#e5e7eb"/>' +
-          '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-family="Arial, sans-serif" font-size="18">Фото сыра</text>' +
+          '<rect width="400" height="300" fill="#e5e7eb"/>' +
+   '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-family="Arial, sans-serif" font-size="18">Фото сыра</text>' +
         "</svg>"
       );
 
@@ -424,7 +419,7 @@
     ];
 
     let products = [];
-    const cart = {}; // { [id]: quantity }
+    const cart = {};
 
     const searchInput = document.getElementById("searchInput");
     const categorySelect = document.getElementById("categorySelect");
@@ -449,7 +444,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Разбор CSV с поддержкой кавычек и запятых внутри текста
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -511,15 +505,14 @@
     async function loadProducts() {
       if (!CSV_URL) {
         products = fallbackProducts;
-
- statusNote.textContent = "Показан тестовый прайс (подключите CSV_URL из Google Таблицы для живых цен).";
+        statusNote.textContent = "Показан тестовый прайс (подключите CSV_URL из Google Таблицы для живых цен).";
         renderCategories();
         renderCatalog();
         return;
       }
 
       try {
-        const res = await fetch(CSV_URL, { cache: "no-store" });
+ const res = await fetch(CSV_URL, { cache: "no-store" });
         if (!res.ok) throw new Error("Не удалось загрузить таблицу");
         const csvText = await res.text();
         const parsed = parseCSV(csvText);
@@ -630,15 +623,14 @@
       }
       updateCartBar();
       renderCartModal();
-
- }
+    }
 
     function getCartEntries() {
       return Object.entries(cart)
         .map(([id, qty]) => {
           const prod = products.find((p) => p.id === id);
           if (!prod) return null;
-          return { prod, qty, sum: prod.price * qty };
+ return { prod, qty, sum: prod.price * qty };
         })
         .filter(Boolean);
     }
@@ -764,7 +756,7 @@
     });
 
     categorySelect.addEventListener("change", () => {
- visibleCount = PAGE_SIZE;
+      visibleCount = PAGE_SIZE;
       renderCatalog();
     });
 
