@@ -174,7 +174,6 @@
       white-space: nowrap;
       margin-right: 2px;
     }
-
     .cheese-tier-btn {
       padding: 6px 12px;
       border-radius: 999px;
@@ -843,7 +842,7 @@
       </div>
 
       <div class="order-box">
-        <label for="orderText">Текст заявки (можно скопировать или отправить в Max)</label>
+        <label for="orderText">Текст заявки (копируется автоматически при формировании заказа)</label>
         <textarea id="orderText" readonly></textarea>
       </div>
 
@@ -859,6 +858,8 @@
     const SAUSAGES_CSV_URL = "";
     const DAIRY_CSV_URL = "";
     const MAX_PHONE = "79328419221";
+    const MAX_PROFILE_URL = "https://max.ru/u/f9LHodD0cOI7ZumKKZUBwo4dcXFFyTH6KRuo4kyrAjgcO0j3vkyClFeTsTw";
+    const MAX_DEEP_LINK = "";
     const PAGE_SIZE = 48;
 
     const BANNER_CONFIG = {
@@ -1482,17 +1483,40 @@
       }
     }
 
-    function openMaxChatWithOrder(phone, text) {
-      const encodedText = encodeURIComponent(text);
-      const deepLink = `max://im?phone=${encodeURIComponent(phone)}&text=${encodedText}`;
-      const webFallback = `https://max.ru/im?phone=${encodeURIComponent(phone)}&text=${encodedText}`;
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    }
 
-      window.location.href = deepLink;
-      setTimeout(() => {
-        if (!document.hidden) {
-          window.open(webFallback, "_blank", "noopener,noreferrer");
+    function openMaxChatWithOrder(phone, text) {
+      const cleanPhone = String(phone || "").replace(/\D/g, "");
+      const hasCustomProfile = Boolean(MAX_PROFILE_URL && MAX_PROFILE_URL.trim());
+      const hasCustomDeepLink = Boolean(MAX_DEEP_LINK && MAX_DEEP_LINK.trim());
+
+      if (hasCustomDeepLink) {
+        window.location.href = MAX_DEEP_LINK.trim();
+        if (hasCustomProfile) {
+          setTimeout(() => {
+            if (!document.hidden) {
+              window.open(MAX_PROFILE_URL.trim(), "_blank", "noopener,noreferrer");
+            }
+          }, 700);
         }
-      }, 650);
+        return;
+      }
+
+      if (hasCustomProfile) {
+        const profileUrl = MAX_PROFILE_URL.trim();
+        if (isMobileDevice()) {
+          window.location.href = profileUrl;
+        } else {
+          window.open(profileUrl, "_blank", "noopener,noreferrer");
+        }
+        return;
+      }
+
+      if (isMobileDevice() && cleanPhone) {
+        window.location.href = `max://resolve?phone=${encodeURIComponent(cleanPhone)}`;
+      }
     }
 
     function renderCartModal() {
@@ -1592,7 +1616,6 @@
     customerNameInput.addEventListener("input", () => {
       orderTextEl.value = buildOrderText();
     });
-
     customerPhoneInput.addEventListener("input", () => {
       orderTextEl.value = buildOrderText();
     });
@@ -1614,16 +1637,17 @@
     submitMaxOrderBtn.addEventListener("click", async () => {
       const entries = getCartEntries();
       if (!entries.length) return;
+
       const text = buildOrderText();
       orderTextEl.value = text;
       await copyOrderTextToClipboard(text);
 
       const prevLabel = submitMaxOrderBtn.textContent;
-      submitMaxOrderBtn.textContent = "Переход в Max...";
+      submitMaxOrderBtn.textContent = "Заказ скопирован, открываю Max...";
       openMaxChatWithOrder(MAX_PHONE, text);
       setTimeout(() => {
         submitMaxOrderBtn.textContent = prevLabel;
-      }, 2000);
+      }, 2200);
     });
 
     loadMoreBtn.addEventListener("click", () => {
@@ -1645,3 +1669,9 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+  
